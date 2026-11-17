@@ -323,7 +323,7 @@ Each row lists everything that screen needs. Later rows depend on earlier ones e
 | 6 | Withdrawal approvals | `POST /withdrawals/{id}/approve`, `/reject`, `/release`, `/cancel` | The first screen that moves money. Read section 13 carefully. |
 | 7 | Roles + accounts | sections 6 and 7 | Needed before anyone but the seeded admin can use the portal. Includes the admin two-factor reset (section 3b). |
 | 7b | Guarded-action settings | `/two-factor/actions`, `/two-factor/policy` | Section 3c. Which actions demand a code, platform-wide. |
-| 8 | Wallets, sweeps, energy, reconciliation | sections 11, 21, 22 | Read-only operational views. |
+| 8 | Wallets, sweeps, energy, reconciliation | sections 11, 21, 22 | Mostly views. Sweep settings + "scan now", and energy staking wallet / rules / unstake / withdraw are actions (§22). |
 | 9 | Treasury | section 20 | Hot-pool balances and top-up recording. Nothing on this screen sends funds. |
 | 10 | Compliance | section 22b | Screening evidence, the policy settings screen, and the deposit-address sweep. |
 
@@ -827,8 +827,8 @@ notification the merchant was already owed; a re-screen only reads (though it sp
 daily quota). They can still be switched on.
 
 **Not in the catalog because the feature does not exist yet** (if they appear in a mockup, they need backend
-work first, not just a toggle): Gas / energy top-up and replacing the gas master wallet (energy has read-only
-ops screens today), publishing API-doc versions, API rate-limit / circuit-breaker policy, and a staff
+work first, not just a toggle): a manual one-off energy top-up and replacing the staking (gas) wallet (creating
+it, its rules, unstake and withdraw ARE built — §22), publishing API-doc versions, API rate-limit / circuit-breaker policy, and a staff
 "change my own password" screen.
 
 ### `GET /api/v1/ops/two-factor/actions` (`ops.roles.view`)
@@ -3434,8 +3434,12 @@ is this project's convention for Ops endpoints — they are thin wrappers over a
   disabled account already behaves).
 - **`volume` on the dashboard** returns `[]` — see §16b for why it was deliberately not built.
 - **No mismatch-review workflow** for deposits (§12) — by design, not a missing feature.
-- **No ops *action* on Sweep or Energy** (§22) — no manual retry, cancel, or stake trigger. Read-only.
-- **No `EnergyPolicy` (threshold) read endpoint** — the resource snapshot already carries target/minimum energy.
+- ~~**No ops *action* on Sweep or Energy**~~ **Now supported — see §22.** Energy: create the staking wallet,
+  save the rules, unstake, withdraw unstaked TRX. Sweep: settings (pause, threshold, interval) and "scan now".
+  Still not built: retrying or cancelling one stuck sweep or energy operation, and a manual one-off "stake now"
+  button (staking runs automatically when auto-stake is on in the rules).
+- ~~**No `EnergyPolicy` (threshold) read endpoint**~~ **Now supported — see §22:** `GET /api/v1/ops/energy/staking`
+  returns the staking wallet and its saved rules.
 - **No reconciliation history / time series** (§21) — only the current snapshot per (chain, asset).
 - **No paged history endpoint** across transaction records generally — deferred to be applied uniformly.
 - **Screening is OFF by default** (section 22b) - three independent flags, all defaulting off. Where none
