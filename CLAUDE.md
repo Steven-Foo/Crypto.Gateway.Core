@@ -48,6 +48,25 @@ is external state only — it proves a transaction occurred, it never IS a balan
 - After any runtime change: build, exercise the actual flow, report pass/fail with real output.
   Never claim "done" on code you didn't run.
 
+### 3.1 Setting up from a fresh clone — read these, don't re-research
+The owner wants a fresh `git clone` on any PC to be set up from the docs below. Go straight to them.
+- **Prerequisites:** .NET 10 SDK; Visual Studio with .NET 10 support (or the `dotnet` CLI); SQL Server,
+  Redis, MongoDB (via `docker-compose.yml`, or native installs). EF tooling needs
+  `DOTNET_ROLL_FORWARD=LatestMajor`.
+- **Local dev, first run:** `docs/dev-round-trip.md` + `tools/dev/Setup-LocalEnv.ps1` (creates the DB and
+  applies every module's migrations; writes each host's `appsettings.Local.json` if missing).
+- **Demo data:** `docs/dev-sample-data.md` · **Real TRON deposits locally:** `docs/dev-mainnet-deposit.md`
+- **Database from SQL scripts:** `db/README.md` + `db/sql/*.sql` (+ `db/mongo/00-bootstrap.js`)
+- **Staging server (EC2/IIS):** `docs/ec2-staging.md` · **KMS:** `docs/kms-go-live.md` ·
+  **Go-live steps:** `docs/production-checklist.md`
+- **Frontends:** `docs/backoffice-frontend-integration.md`, `docs/merchant-portal-frontend-integration.md`
+- **Deliberately NOT in git (secrets/logins — the owner backs these up separately, never commit them):**
+  each host's `appsettings.Local.json` (e.g. the MistTrack API key in OperationsApi's), the three hosts'
+  `Properties/PublishProfiles/*.pubxml(.user)`, and each server's own Local.json/environment settings.
+  A fresh clone runs locally on the committed dev-only defaults without them; a server needs its real values.
+- **Sharing the source safely:** `git archive --format=zip -o <file>.zip HEAD` (committed files only — no
+  ignored secrets, no git history).
+
 ## 4. Architecture — Modular Monolith + DDD
 Full guide: `Scaffolding.md`. Essentials below.
 
